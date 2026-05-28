@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K Văn Vương — IT Professional</title>
+
+  <!-- ============================================================
+       FONTS: Orbitron (display/tech) + Space Mono (body/code)
+  ============================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- ============================================================
+       TAILWIND CSS CDN
+  ============================================================ -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- ============================================================
+       FONT AWESOME ICONS CDN
+  ============================================================ -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    /* Tailwind cấu hình extend theme */
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            mono:     ['Space Mono', 'monospace'],
+            inter:    ['Inter', 'sans-serif'],
+          },
+          colors: {
+            cyber: {
+              black:  '#050810',
+              dark:   '#0a0f1e',
+              card:   '#0d1526',
+              cyan:   '#00f5ff',
+              blue:   '#0ea5e9',
+              silver: '#c8d6e5',
+              dim:    '#4a5568',
+            }
+          },
+          boxShadow: {
+            'cyan-glow':   '0 0 20px rgba(0,245,255,0.35), 0 0 60px rgba(0,245,255,0.12)',
+            'cyan-soft':   '0 0 10px rgba(0,245,255,0.2)',
+            'card-hover':  '0 0 30px rgba(0,245,255,0.2), inset 0 0 30px rgba(0,245,255,0.04)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ============================================================
+       CSS VARIABLES & BASE RESET
+    ============================================================ */
+    :root {
+      --cyan:        #00f5ff;
+      --cyan-dim:    rgba(0, 245, 255, 0.15);
+      --cyan-border: rgba(0, 245, 255, 0.35);
+      --bg-black:    #050810;
+      --bg-dark:     #0a0f1e;
+      --bg-card:     rgba(13, 21, 38, 0.8);
+      --silver:      #c8d6e5;
+      --text-dim:    #6b7a8d;
+      --font-display: 'Orbitron', sans-serif;
+      --font-body:    'Space Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-black);
+      color: var(--silver);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      cursor: none; /* custom cursor */
+    }
+
+    /* ============================================================
+       CUSTOM CURSOR
+    ============================================================ */
+    #cursor-dot {
+      position: fixed; top: 0; left: 0; z-index: 9999;
+      width: 8px; height: 8px;
+      background: var(--cyan);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s ease;
+      box-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan);
+    }
+    #cursor-ring {
+      position: fixed; top: 0; left: 0; z-index: 9998;
+      width: 32px; height: 32px;
+      border: 1.5px solid var(--cyan-border);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, width 0.25s ease, height 0.25s ease, border-color 0.25s ease;
+    }
+    body:has(a:hover) #cursor-ring,
+    body:has(button:hover) #cursor-ring {
+      width: 50px; height: 50px;
+      border-color: var(--cyan);
+    }
+
+    /* ============================================================
+       NOISE / SCANLINE OVERLAY (texture)
+    ============================================================ */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0,245,255,0.012) 2px,
+          rgba(0,245,255,0.012) 4px
+        );
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       SCROLLBAR
+    ============================================================ */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg-black); }
+    ::-webkit-scrollbar-thumb { background: var(--cyan-border); border-radius: 2px; }
+
+    /* ============================================================
+       SELECTION
+    ============================================================ */
+    ::selection { background: rgba(0,245,255,0.25); color: #fff; }
+
+    /* ============================================================
+       NAVBAR
+    ============================================================ */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      transition: background 0.4s ease, backdrop-filter 0.4s ease, border-color 0.4s ease;
+      border-bottom: 1px solid transparent;
+    }
+    #navbar.scrolled {
+      background: rgba(5, 8, 16, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom-color: rgba(0,245,255,0.2);
+    }
+
+    /* Nav links */
+    .nav-link {
+      position: relative;
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      transition: color 0.3s ease;
+      padding: 4px 0;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--cyan);
+      box-shadow: 0 0 6px var(--cyan);
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--cyan);
+    }
+    .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+    /* Avatar wrapper */
+    .avatar-nav {
+      position: relative;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    .avatar-nav:hover { transform: scale(1.08); }
+    .avatar-nav img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+    /* LED ring */
+    .avatar-nav::before {
+      content: '';
+      position: absolute; inset: -3px;
+      border-radius: 50%;
+      background: conic-gradient(
+        var(--cyan) 0deg, transparent 120deg,
+        var(--cyan) 240deg, transparent 360deg
+      );
+      animation: spin-ring 3s linear infinite;
+      z-index: -1;
+    }
+    .avatar-nav::after {
+      content: '';
+      position: absolute; inset: -3px;
+      border-radius: 50%;
+      background: transparent;
+      box-shadow: 0 0 14px var(--cyan), 0 0 28px rgba(0,245,255,0.3);
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    @keyframes spin-ring {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.6; }
+      50%       { opacity: 1; }
+    }
+
+    /* Avatar tooltip on hover */
+    .avatar-tooltip {
+      position: absolute; top: calc(100% + 12px); right: 0;
+      background: rgba(13,21,38,0.95);
+      border: 1px solid var(--cyan-border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      white-space: nowrap;
+      font-family: var(--font-display);
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      box-shadow: 0 0 20px rgba(0,245,255,0.2);
+    }
+    .avatar-nav:hover .avatar-tooltip {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       HERO SECTION
+    ============================================================ */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+
+    /* Animated grid background */
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,245,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,255,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: grid-drift 20s linear infinite;
+    }
+    @keyframes grid-drift {
+      0%   { background-position: 0 0; }
+      100% { background-position: 60px 60px; }
+    }
+
+    /* Radial gradient center glow */
+    .hero-glow {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,245,255,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Corner brackets decoration */
+    .corner-bracket {
+      position: absolute;
+      width: 60px; height: 60px;
+    }
+    .corner-bracket::before, .corner-bracket::after {
+      content: '';
+      position: absolute;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+    .corner-bracket.tl { top: 20px; left: 20px; }
+    .corner-bracket.tr { top: 20px; right: 20px; transform: scaleX(-1); }
+    .corner-bracket.bl { bottom: 20px; left: 20px; transform: scaleY(-1); }
+    .corner-bracket.br { bottom: 20px; right: 20px; transform: scale(-1); }
+    .corner-bracket::before { top: 0; left: 0; width: 100%; height: 2px; }
+    .corner-bracket::after  { top: 0; left: 0; width: 2px; height: 100%; }
+
+    /* Typing cursor blink */
+    .typing-cursor {
+      display: inline-block;
+      width: 3px; height: 1em;
+      background: var(--cyan);
+      margin-left: 4px;
+      vertical-align: middle;
+      box-shadow: 0 0 8px var(--cyan);
+      animation: cursor-blink 0.8s step-end infinite;
+    }
+    @keyframes cursor-blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* Glitch text effect on name */
+    .glitch-text {
+      position: relative;
+      display: inline-block;
+    }
+    .glitch-text::before,
+    .glitch-text::after {
+      content: attr(data-text);
+      position: absolute; top: 0; left: 0;
+      width: 100%;
+      background: transparent;
+      clip-path: inset(0);
+    }
+    .glitch-text::before {
+      color: rgba(0, 245, 255, 0.8);
+      text-shadow: none;
+      animation: glitch-1 4s infinite;
+      left: 2px;
+    }
+    .glitch-text::after {
+      color: rgba(255, 50, 100, 0.6);
+      text-shadow: none;
+      animation: glitch-2 4s infinite;
+      left: -2px;
+    }
+    @keyframes glitch-1 {
+      0%, 90%, 100% { clip-path: inset(100% 0 0 0); opacity: 0; }
+      91%            { clip-path: inset(20% 0 60% 0); opacity: 1; }
+      93%            { clip-path: inset(70% 0 10% 0); opacity: 1; }
+      95%            { clip-path: inset(40% 0 40% 0); opacity: 1; }
+    }
+    @keyframes glitch-2 {
+      0%, 92%, 100% { clip-path: inset(100% 0 0 0); opacity: 0; }
+      93%            { clip-path: inset(10% 0 80% 0); opacity: 1; }
+      95%            { clip-path: inset(60% 0 20% 0); opacity: 1; }
+      97%            { clip-path: inset(30% 0 50% 0); opacity: 1; }
+    }
+
+    /* CTA Buttons */
+    .btn-primary {
+      position: relative; display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--font-display);
+      font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--cyan);
+      border: 1px solid var(--cyan-border);
+      padding: 14px 32px;
+      background: transparent;
+      overflow: hidden;
+      transition: color 0.3s ease, box-shadow 0.3s ease;
+      cursor: none;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: var(--cyan);
+      transition: left 0.35s ease;
+      z-index: -1;
+    }
+    .btn-primary:hover::before { left: 0; }
+    .btn-primary:hover {
+      color: var(--bg-black);
+      box-shadow: 0 0 30px rgba(0,245,255,0.5);
+    }
+
+    .btn-ghost {
+      position: relative; display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--font-display);
+      font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--silver);
+      border: 1px solid rgba(200,214,229,0.2);
+      padding: 14px 32px;
+      background: transparent;
+      transition: color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      cursor: none;
+    }
+    .btn-ghost:hover {
+      color: var(--cyan);
+      border-color: var(--cyan-border);
+      box-shadow: 0 0 20px rgba(0,245,255,0.15);
+    }
+
+    /* ============================================================
+       SECTION SHARED
+    ============================================================ */
+    section { position: relative; z-index: 1; }
+
+    .section-label {
+      font-family: var(--font-display);
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      display: flex; align-items: center; gap: 16px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1; max-width: 80px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--cyan), transparent);
+      box-shadow: 0 0 6px var(--cyan);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+
+    /* ============================================================
+       ABOUT SECTION
+    ============================================================ */
+    /* Tech grid frame for avatar */
+    .avatar-frame {
+      position: relative;
+      display: inline-block;
+    }
+    .avatar-frame img {
+      width: 280px; height: 340px;
+      object-fit: cover;
+      display: block;
+      position: relative; z-index: 1;
+      filter: grayscale(20%) contrast(1.05);
+    }
+    /* Decorative corners */
+    .avatar-frame::before {
+      content: '';
+      position: absolute; inset: -12px;
+      border: 1px solid rgba(0,245,255,0.15);
+      z-index: 0;
+    }
+    .avatar-frame-accent {
+      position: absolute;
+      width: 24px; height: 24px;
+    }
+    .avatar-frame-accent.tl { top: -12px; left: -12px; }
+    .avatar-frame-accent.br { bottom: -12px; right: -12px; transform: rotate(180deg); }
+    .avatar-frame-accent::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 2px;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+    .avatar-frame-accent::after {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 2px; height: 100%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    /* Scan line on avatar */
+    .avatar-frame-scan {
+      position: absolute; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      box-shadow: 0 0 10px var(--cyan);
+      z-index: 2;
+      animation: scan-line 3s ease-in-out infinite;
+    }
+    @keyframes scan-line {
+      0%   { top: 0%; opacity: 1; }
+      90%  { top: 100%; opacity: 0.8; }
+      100% { top: 0%; opacity: 0; }
+    }
+
+    /* Stat counters */
+    .stat-item {
+      border-left: 2px solid var(--cyan-border);
+      padding-left: 16px;
+    }
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 2rem; font-weight: 900;
+      color: var(--cyan);
+      line-height: 1;
+      text-shadow: 0 0 20px rgba(0,245,255,0.5);
+    }
+
+    /* ============================================================
+       SKILLS — GLASSMORPHISM CARDS
+    ============================================================ */
+    .skill-card {
+      background: rgba(13, 21, 38, 0.6);
+      border: 1px solid rgba(0,245,255,0.1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 4px;
+      padding: 24px 20px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+      cursor: none;
+    }
+    .skill-card:hover {
+      border-color: rgba(0,245,255,0.45);
+      box-shadow: 0 0 30px rgba(0,245,255,0.12), inset 0 0 20px rgba(0,245,255,0.03);
+      transform: translateY(-4px);
+    }
+    .skill-card:hover .skill-icon {
+      color: var(--cyan);
+      text-shadow: 0 0 20px var(--cyan);
+    }
+    .skill-icon {
+      font-size: 1.6rem;
+      color: rgba(0,245,255,0.5);
+      transition: color 0.3s ease, text-shadow 0.3s ease;
+    }
+    .skill-bar-wrap {
+      width: 100%; height: 3px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .skill-bar {
+      height: 100%;
+      background: linear-gradient(90deg, rgba(0,245,255,0.6), var(--cyan));
+      box-shadow: 0 0 8px var(--cyan);
+      border-radius: 2px;
+      width: 0;
+      transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ============================================================
+       PROJECT CARDS
+    ============================================================ */
+    .project-card {
+      position: relative;
+      background: rgba(13, 21, 38, 0.7);
+      border: 1px solid rgba(0,245,255,0.08);
+      border-radius: 4px;
+      overflow: hidden;
+      transition: border-color 0.3s ease, transform 0.4s ease, box-shadow 0.4s ease;
+      cursor: none;
+    }
+    .project-card:hover {
+      border-color: rgba(0,245,255,0.4);
+      transform: scale(1.025);
+      box-shadow: 0 0 40px rgba(0,245,255,0.15);
+    }
+
+    .project-card-thumb {
+      height: 180px;
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .project-card-overlay {
+      position: absolute; inset: 0;
+      background: rgba(5,8,16,0.9);
+      display: flex; align-items: flex-end;
+      padding: 20px;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .project-card:hover .project-card-overlay {
+      transform: translateY(0);
+    }
+
+    .project-tag {
+      font-family: var(--font-display);
+      font-size: 0.55rem; letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      border: 1px solid var(--cyan-border);
+      padding: 3px 8px;
+      border-radius: 2px;
+    }
+
+    /* ============================================================
+       CONTACT SECTION
+    ============================================================ */
+    .contact-input-wrap {
+      position: relative; margin-bottom: 32px;
+    }
+    .contact-input {
+      width: 100%;
+      background: transparent;
+      border: none; border-bottom: 1px solid rgba(200,214,229,0.2);
+      padding: 12px 0;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      color: var(--silver);
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+    .contact-input:focus {
+      border-bottom-color: var(--cyan);
+    }
+    .contact-input:focus + .contact-label,
+    .contact-input:not(:placeholder-shown) + .contact-label {
+      top: -18px;
+      font-size: 0.6rem;
+      color: var(--cyan);
+      letter-spacing: 0.2em;
+    }
+    .contact-label {
+      position: absolute; top: 12px; left: 0;
+      font-family: var(--font-display);
+      font-size: 0.7rem; letter-spacing: 0.12em;
+      color: var(--text-dim);
+      pointer-events: none;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+    }
+    .contact-line {
+      position: absolute; bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .contact-input:focus ~ .contact-line { width: 100%; }
+
+    /* Social icons */
+    .social-link {
+      display: flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px;
+      border: 1px solid rgba(0,245,255,0.15);
+      border-radius: 4px;
+      color: var(--text-dim);
+      font-size: 1rem;
+      transition: color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+      cursor: none;
+    }
+    .social-link:hover {
+      color: var(--cyan);
+      border-color: var(--cyan-border);
+      box-shadow: 0 0 20px rgba(0,245,255,0.25);
+      transform: translateY(-3px);
+    }
+
+    /* ============================================================
+       FLOATING PARTICLES (canvas-free, CSS only)
+    ============================================================ */
+    .particle {
+      position: fixed;
+      width: 2px; height: 2px;
+      background: var(--cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--cyan);
+      pointer-events: none; z-index: 0;
+      animation: float-particle linear infinite;
+      opacity: 0;
+    }
+    @keyframes float-particle {
+      0%   { transform: translateY(100vh) translateX(0); opacity: 0; }
+      10%  { opacity: 0.6; }
+      90%  { opacity: 0.4; }
+      100% { transform: translateY(-10vh) translateX(60px); opacity: 0; }
+    }
+
+    /* ============================================================
+       SCROLL REVEAL
+    ============================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    .footer-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan-border), transparent);
+    }
+
+    /* ============================================================
+       MOBILE MENU
+    ============================================================ */
+    #mobile-menu {
+      background: rgba(5,8,16,0.97);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(0,245,255,0.15);
+    }
+
+    /* ============================================================
+       MISC UTILITIES
+    ============================================================ */
+    .text-cyan      { color: var(--cyan); }
+    .text-silver    { color: var(--silver); }
+    .text-dim-color { color: var(--text-dim); }
+    .border-cyan    { border-color: var(--cyan-border); }
+    .glow-text      { text-shadow: 0 0 30px rgba(0,245,255,0.5); }
+
+    /* Horizontal rule deco */
+    .hr-cyber {
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,245,255,0.3), transparent);
+    }
+
+    /* Floating badge */
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-display);
+      font-size: 0.58rem; letter-spacing: 0.18em;
+      color: var(--cyan);
+      border: 1px solid var(--cyan-border);
+      padding: 6px 14px 6px 10px;
+      border-radius: 100px;
+      background: rgba(0,245,255,0.04);
+    }
+    .status-dot {
+      width: 6px; height: 6px;
+      background: var(--cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--cyan);
+      animation: pulse-dot 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%       { transform: scale(1.5); opacity: 0.7; }
+    }
+
+    /* ============================================================
+       NOTIFICATION TOAST
+    ============================================================ */
+    #toast {
+      position: fixed; bottom: 32px; right: 32px; z-index: 9000;
+      background: rgba(13,21,38,0.95);
+      border: 1px solid var(--cyan-border);
+      padding: 14px 20px;
+      font-family: var(--font-display);
+      font-size: 0.65rem; letter-spacing: 0.12em;
+      color: var(--cyan);
+      border-radius: 4px;
+      box-shadow: 0 0 30px rgba(0,245,255,0.2);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Đảm bảo nền thumbnail dự án */
+    .project-thumb-bg {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    @media (max-width: 640px) {
+      .avatar-frame img { width: 220px; height: 270px; }
+    }
+  </style>
+</head>
+
+<body class="antialiased">
+
+  <!-- ============================================================
+       CUSTOM CURSOR
+  ============================================================ -->
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- ============================================================
+       TOAST NOTIFICATION
+  ============================================================ -->
+  <div id="toast"><i class="fas fa-check-circle mr-2"></i><span id="toast-msg">Đã sao chép!</span></div>
+
+  <!-- ============================================================
+       NAVBAR
+  ============================================================ -->
+  <nav id="navbar" class="px-6 lg:px-12 py-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="#hero" class="nav-logo flex items-center gap-3 cursor-none">
+        
+      </a>
+
+      <!-- Nav links — Desktop -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#hero"     class="nav-link active" data-section="hero">Trang chủ</a>
+        <a href="#about"    class="nav-link"         data-section="about">Giới thiệu</a>
+        <a href="#skills"   class="nav-link"         data-section="skills">Kỹ năng</a>
+        <a href="#projects" class="nav-link"         data-section="projects">Dự án</a>
+        <a href="#contact"  class="nav-link"         data-section="contact">Liên hệ</a>
+      </div>
+
+      <!-- Right: Avatar + mobile toggle -->
+      <div class="flex items-center gap-4">
+
+        <!-- Avatar -->
+        <div class="avatar-nav" id="navAvatar">
+          <img src="avatar.jpg" alt="K Văn Vương" onerror="this.src='https://ui-avatars.com/api/?name=K+Van+Vuong&background=0d1526&color=00f5ff&size=80&bold=true&font-size=0.4'" />
+          <div class="avatar-tooltip">// K Văn Vương · IT Pro</div>
+        </div>
+
+        <!-- Mobile hamburger -->
+        <button id="menuBtn" class="md:hidden text-silver hover:text-cyan transition-colors cursor-none" style="font-size:1.2rem;">
+          <i class="fas fa-bars" id="menuIcon"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden mt-2 py-4 px-4 rounded">
+      <div class="flex flex-col gap-4">
+        <a href="#hero"     class="nav-link" onclick="closeMobileMenu()">Trang chủ</a>
+        <a href="#about"    class="nav-link" onclick="closeMobileMenu()">Giới thiệu</a>
+        <a href="#skills"   class="nav-link" onclick="closeMobileMenu()">Kỹ năng</a>
+        <a href="#projects" class="nav-link" onclick="closeMobileMenu()">Dự án</a>
+        <a href="#contact"  class="nav-link" onclick="closeMobileMenu()">Liên hệ</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       SECTION 1: HERO
+  ============================================================ -->
+  <section id="hero">
+    <!-- Animated grid -->
+    <div class="hero-grid"></div>
+    <!-- Center glow -->
+    <div class="hero-glow"></div>
+
+    <!-- Corner brackets -->
+    <div class="corner-bracket tl"></div>
+    <div class="corner-bracket tr"></div>
+    <div class="corner-bracket bl"></div>
+    <div class="corner-bracket br"></div>
+
+    <!-- Content -->
+    <div class="max-w-5xl mx-auto px-6 lg:px-8 text-center relative z-10 py-32">
+
+      <!-- Status badge -->
+      <div class="flex justify-center mb-8 reveal">
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          AVAILABLE FOR WORK · HCM CITY, VIETNAM
+        </div>
+      </div>
+
+      <!-- Tiêu đề chính với hiệu ứng glitch -->
+      <h1 class="reveal reveal-delay-1 mb-4" style="font-family:var(--font-display);font-size:clamp(2.4rem,7vw,5.5rem);font-weight:900;letter-spacing:-0.02em;line-height:1.05;color:#fff;">
+        <span class="glitch-text" data-text="K VĂN VƯƠNG">K VĂN VƯƠNG</span>
+      </h1>
+
+      <!-- Subtitle với typing effect -->
+      <div class="reveal reveal-delay-2 mb-6" style="font-family:var(--font-display);font-size:clamp(0.9rem,2.5vw,1.4rem);font-weight:400;letter-spacing:0.25em;color:var(--cyan);">
+        <span id="typing-text"></span><span class="typing-cursor"></span>
+      </div>
+
+      <!-- Mô tả -->
+      <p class="reveal reveal-delay-3 mb-12 max-w-2xl mx-auto" style="font-family:'Inter',sans-serif;font-size:1rem;line-height:1.8;color:var(--text-dim);">
+        Chuyên gia Công nghệ Thông tin với đam mê xây dựng hệ thống hiệu suất cao, tối ưu hạ tầng và phát triển giải pháp phần mềm hiện đại. Kiến trúc sạch · Hiệu năng tối ưu · Trải nghiệm xuất sắc.
+      </p>
+
+      <!-- CTA Buttons -->
+      <div class="reveal reveal-delay-4 flex flex-wrap gap-4 justify-center">
+        <a href="#projects" class="btn-primary">
+          <i class="fas fa-code"></i> Xem Dự Án
+        </a>
+        <a href="#contact" class="btn-ghost">
+          <i class="fas fa-paper-plane"></i> Liên Hệ Ngay
+        </a>
+      </div>
+
+      <!-- Scroll hint -->
+      <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40">
+        <span style="font-family:var(--font-display);font-size:0.5rem;letter-spacing:0.3em;color:var(--silver);">SCROLL</span>
+        <div style="width:1px;height:40px;background:linear-gradient(180deg,var(--silver),transparent);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 2: ABOUT ME
+  ============================================================ -->
+  <section id="about" class="py-28 px-6 lg:px-12">
+    <div class="max-w-6xl mx-auto">
+
+      <!-- Section header -->
+      <div class="mb-16 reveal">
+        <div class="section-label mb-3">01 · ABOUT ME</div>
+        <h2 class="section-title">Về <span class="text-cyan glow-text">K Văn Vương</span></h2>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+        <!-- Ảnh đại diện -->
+        <div class="flex justify-center lg:justify-start reveal">
+          <div class="avatar-frame">
+            <img src="avatar.jpg"
+                 alt="K Văn Vương"
+                 onerror="this.src='https://ui-avatars.com/api/?name=K+Van+Vuong&background=0d1526&color=00f5ff&size=280&bold=true&font-size=0.25'" />
+            <div class="avatar-frame-scan"></div>
+            <div class="avatar-frame-accent tl"></div>
+            <div class="avatar-frame-accent br"></div>
+          </div>
+        </div>
+
+        <!-- Nội dung giới thiệu -->
+        <div class="reveal reveal-delay-2">
+
+          <p style="font-family:'Inter',sans-serif;font-size:0.95rem;line-height:1.9;color:var(--silver);margin-bottom:1.5rem;">
+            Xin chào! Mình là <strong style="color:var(--cyan);">K Văn Vương</strong> — một IT Professional với hơn <strong style="color:#fff;">5+ năm kinh nghiệm</strong> trong lĩnh vực công nghệ thông tin. Mình đam mê xây dựng các hệ thống tối ưu, từ tầng hạ tầng đến giao diện người dùng.
+          </p>
+          <p style="font-family:'Inter',sans-serif;font-size:0.95rem;line-height:1.9;color:var(--text-dim);margin-bottom:2rem;">
+            Với nền tảng vững chắc về lập trình, quản trị hệ thống và tối ưu hóa hiệu suất phần cứng, mình luôn hướng đến việc tạo ra các sản phẩm công nghệ có giá trị thực tiễn cao và trải nghiệm người dùng xuất sắc.
+          </p>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-3 gap-6 mb-8">
+            <div class="stat-item">
+              <div class="stat-number" id="stat-years">0+</div>
+              <div style="font-family:var(--font-display);font-size:0.55rem;letter-spacing:0.15em;color:var(--text-dim);margin-top:4px;">NĂM KN</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number" id="stat-projects">0+</div>
+              <div style="font-family:var(--font-display);font-size:0.55rem;letter-spacing:0.15em;color:var(--text-dim);margin-top:4px;">DỰ ÁN</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number" id="stat-clients">0+</div>
+              <div style="font-family:var(--font-display);font-size:0.55rem;letter-spacing:0.15em;color:var(--text-dim);margin-top:4px;">KHÁCH HÀNG</div>
+            </div>
+          </div>
+
+          <!-- Download CV -->
+          <a href="#" class="btn-primary" onclick="showToast('Chức năng tải CV sẽ sớm có!');return false;">
+            <i class="fas fa-download"></i> Tải CV
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hr-cyber" />
+
+  <!-- ============================================================
+       SECTION 3: SKILLS
+  ============================================================ -->
+  <section id="skills" class="py-28 px-6 lg:px-12">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="mb-16 reveal">
+        <div class="section-label mb-3">02 · SKILLS</div>
+        <h2 class="section-title">Kỹ năng <span class="text-cyan glow-text">Chuyên Môn</span></h2>
+      </div>
+
+      <!-- Grid kỹ năng — render bởi JS -->
+      <div id="skills-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <hr class="hr-cyber" />
+
+  <!-- ============================================================
+       SECTION 4: PROJECTS
+  ============================================================ -->
+  <section id="projects" class="py-28 px-6 lg:px-12">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="mb-16 reveal">
+        <div class="section-label mb-3">03 · PROJECTS</div>
+        <h2 class="section-title">Dự án <span class="text-cyan glow-text">Nổi Bật</span></h2>
+      </div>
+
+      <!-- Grid dự án — render bởi JS -->
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <hr class="hr-cyber" />
+
+  <!-- ============================================================
+       SECTION 5: CONTACT
+  ============================================================ -->
+  <section id="contact" class="py-28 px-6 lg:px-12">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="mb-16 reveal">
+        <div class="section-label mb-3">04 · CONTACT</div>
+        <h2 class="section-title">Kết nối với <span class="text-cyan glow-text">Vương</span></h2>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-16">
+
+        <!-- Form liên hệ -->
+        <div class="reveal">
+          <p style="font-family:'Inter',sans-serif;font-size:0.9rem;line-height:1.8;color:var(--text-dim);margin-bottom:2.5rem;">
+            Bạn có dự án thú vị cần hợp tác? Hay đơn giản là muốn kết nối và trao đổi về công nghệ? Hãy để lại lời nhắn — Vương sẽ phản hồi trong 24 giờ.
+          </p>
+
+          <form id="contact-form" onsubmit="handleFormSubmit(event)" novalidate>
+
+            <div class="contact-input-wrap">
+              <input type="text" class="contact-input" id="f-name" placeholder=" " required />
+              <label class="contact-label" for="f-name">Họ và tên</label>
+              <span class="contact-line"></span>
+            </div>
+
+            <div class="contact-input-wrap">
+              <input type="email" class="contact-input" id="f-email" placeholder=" " required />
+              <label class="contact-label" for="f-email">Địa chỉ Email</label>
+              <span class="contact-line"></span>
+            </div>
+
+            <div class="contact-input-wrap">
+              <input type="text" class="contact-input" id="f-subject" placeholder=" " />
+              <label class="contact-label" for="f-subject">Chủ đề</label>
+              <span class="contact-line"></span>
+            </div>
+
+            <div class="contact-input-wrap">
+              <textarea class="contact-input" id="f-message" placeholder=" " rows="4" required style="resize:none;"></textarea>
+              <label class="contact-label" for="f-message">Tin nhắn</label>
+              <span class="contact-line"></span>
+            </div>
+
+            <button type="submit" class="btn-primary w-full justify-center mt-4">
+              <i class="fas fa-paper-plane"></i> Gửi Tin Nhắn
+            </button>
+          </form>
+        </div>
+
+        <!-- Thông tin liên hệ -->
+        <div class="reveal reveal-delay-2 flex flex-col justify-between">
+
+          <div>
+            <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;letter-spacing:0.1em;color:#fff;margin-bottom:2rem;">
+              THÔNG TIN LIÊN HỆ
+            </h3>
+
+            <!-- Các mục thông tin — render bởi JS -->
+            <div id="contact-info" class="flex flex-col gap-6"></div>
+          </div>
+
+          <!-- Social links -->
+          <div class="mt-10">
+            <div style="font-family:var(--font-display);font-size:0.6rem;letter-spacing:0.25em;color:var(--text-dim);margin-bottom:16px;">
+              MẠNG XÃ HỘI
+            </div>
+            <div id="social-links" class="flex gap-3 flex-wrap"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer class="py-10 px-6 lg:px-12">
+    <div class="footer-line mb-8"></div>
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <span style="font-family:var(--font-display);font-size:0.58rem;letter-spacing:0.2em;color:var(--text-dim);">
+        © 2025 K VĂN VƯƠNG · ALL RIGHTS RESERVED
+      </span>
+      <span style="font-family:var(--font-display);font-size:0.58rem;letter-spacing:0.15em;color:var(--text-dim);">
+        BUILT WITH <span style="color:var(--cyan);">♥</span> &amp; VANILLA JS
+      </span>
+      <span style="font-family:var(--font-display);font-size:0.58rem;letter-spacing:0.15em;color:var(--text-dim);">
+        <span style="color:var(--cyan);">//</span> DEPLOY ON GITHUB PAGES
+      </span>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       JAVASCRIPT — TOÀN BỘ LOGIC
+  ============================================================ -->
+  <script>
+  /* ============================================================
+     DỮ LIỆU KỸ NĂNG
+     → Thay đổi icon (Font Awesome class), tên, phần trăm tùy ý
+  ============================================================ */
+  const SKILLS_DATA = [
+    { icon: 'fas fa-server',          name: 'System Administration',  desc: 'Linux, Windows Server, VMware', level: 90 },
+    { icon: 'fas fa-network-wired',   name: 'Network Engineering',    desc: 'TCP/IP, VPN, Firewall, VLAN',   level: 85 },
+    { icon: 'fas fa-code',            name: 'Web Development',        desc: 'HTML, CSS, JS, PHP, React',     level: 88 },
+    { icon: 'fab fa-python',          name: 'Python / Scripting',     desc: 'Automation, Data, Django',      level: 82 },
+    { icon: 'fas fa-database',        name: 'Database Management',    desc: 'MySQL, PostgreSQL, MongoDB',    level: 80 },
+    { icon: 'fab fa-docker',          name: 'DevOps / Docker',        desc: 'Docker, CI/CD, Git, GitHub',    level: 78 },
+    { icon: 'fas fa-shield-alt',      name: 'Cybersecurity',          desc: 'Pentest, Hardening, OWASP',     level: 75 },
+    { icon: 'fas fa-microchip',       name: 'Hardware Optimization',  desc: 'PC Build, Overclocking, NAS',   level: 92 },
+    { icon: 'fas fa-mobile-alt',      name: 'Mobile Development',     desc: 'React Native, Flutter cơ bản', level: 68 },
+  ];
+
+  /* ============================================================
+     DỮ LIỆU DỰ ÁN
+     → Thêm/sửa dự án tại đây, thay 'link' bằng URL thực
+  ============================================================ */
+  const PROJECTS_DATA = [
+    {
+      title: 'Smart Home Dashboard',
+      desc:  'Hệ thống điều khiển nhà thông minh tích hợp IoT, theo dõi thiết bị real-time qua WebSocket.',
+      tags:  ['React', 'Node.js', 'MQTT', 'IoT'],
+      icon:  'fas fa-home',
+      color: '#00f5ff',
+      link:  '#',
+    },
+    {
+      title: 'Network Monitor Pro',
+      desc:  'Công cụ giám sát băng thông, uptime và alert tự động cho hạ tầng mạng doanh nghiệp.',
+      tags:  ['Python', 'SNMP', 'Grafana'],
+      icon:  'fas fa-chart-line',
+      color: '#38bdf8',
+      link:  '#',
+    },
+    {
+      title: 'E-Commerce Platform',
+      desc:  'Nền tảng thương mại điện tử full-stack với tích hợp thanh toán VNPay, quản lý kho.',
+      tags:  ['PHP', 'Laravel', 'MySQL', 'VNPay'],
+      icon:  'fas fa-shopping-cart',
+      color: '#34d399',
+      link:  '#',
+    },
+    {
+      title: 'Cloud Backup System',
+      desc:  'Giải pháp backup dữ liệu tự động lên cloud với mã hóa AES-256 và versioning.',
+      tags:  ['Python', 'AWS S3', 'Encryption'],
+      icon:  'fas fa-cloud-upload-alt',
+      color: '#a78bfa',
+      link:  '#',
+    },
+    {
+      title: 'Task Management App',
+      desc:  'Ứng dụng quản lý công việc nhóm theo Kanban board với real-time collaboration.',
+      tags:  ['React', 'Firebase', 'Tailwind'],
+      icon:  'fas fa-tasks',
+      color: '#fb923c',
+      link:  '#',
+    },
+    {
+      title: 'IT Helpdesk System',
+      desc:  'Hệ thống ticket hỗ trợ kỹ thuật nội bộ với SLA tracking và báo cáo tự động.',
+      tags:  ['Vue.js', 'Django', 'PostgreSQL'],
+      icon:  'fas fa-headset',
+      color: '#f472b6',
+      link:  '#',
+    },
+  ];
+
+  /* ============================================================
+     DỮ LIỆU LIÊN HỆ
+     → Thay email, phone, location thực của Vương vào đây
+  ============================================================ */
+  const CONTACT_INFO = [
+    { icon: 'fas fa-envelope', label: 'Email',    value: 'kvanvuong567@email.com', href: 'mailto:kvanvuong567@email.com' },
+    { icon: 'fas fa-phone',    label: 'Phone',    value: '+84 xxx xxx xxx',      href: 'tel:+84xxxxxxxxx' },
+    { icon: 'fas fa-map-marker-alt', label: 'Location', value: 'Lâm Đồng, Việt Nam', href: '#' },
+    { icon: 'fab fa-github',   label: 'GitHub',   value: 'github.com/kvanvuong',  href: 'https://github.com/kvanvuong' },
+  ];
+
+  /* ============================================================
+     DỮ LIỆU SOCIAL
+  ============================================================ */
+  const SOCIAL_LINKS = [
+    { icon: 'fab fa-github',    href: 'https://github.com/kvanvuong',   title: 'GitHub' },
+    { icon: 'fab fa-facebook',  href: '#',                               title: 'Facebook' },
+    { icon: 'fab fa-linkedin',  href: '#',                               title: 'LinkedIn' },
+    { icon: 'fab fa-telegram',  href: '#',                               title: 'Telegram' },
+    { icon: 'far fa-envelope',  href: 'mailto:kvanvuong@email.com',      title: 'Email' },
+  ];
+
+  /* ============================================================
+     TYPING EFFECT — Các dòng chữ xoay vòng
+  ============================================================ */
+  const TYPING_LINES = [
+    'IT PROFESSIONAL',
+    'SYSTEMS ENGINEER',
+    'WEB DEVELOPER',
+    'HARDWARE OPTIMIZER',
+    'TECH ENTHUSIAST',
+  ];
+
+  /* ============================================================
+     HÀM KHỞI ĐỘNG KHI TRANG TẢI XONG
+  ============================================================ */
+  document.addEventListener('DOMContentLoaded', () => {
+    initCursor();
+    initNavbar();
+    initMobileMenu();
+    renderSkills();
+    renderProjects();
+    renderContactInfo();
+    renderSocialLinks();
+    initTypingEffect();
+    initScrollReveal();
+    initCounters();
+    spawnParticles();
+  });
+
+  /* ============================================================
+     CUSTOM CURSOR
+  ============================================================ */
+  function initCursor() {
+    const dot  = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.left  = mx + 'px';
+      dot.style.top   = my + 'px';
+    });
+
+    // Ring theo sau với delay nhỏ
+    function loopRing() {
+      rx += (mx - rx) * 0.14;
+      ry += (my - ry) * 0.14;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(loopRing);
+    }
+    loopRing();
+  }
+
+  /* ============================================================
+     NAVBAR — chuyển màu khi scroll
+  ============================================================ */
+  function initNavbar() {
+    const nav = document.getElementById('navbar');
+    const links = document.querySelectorAll('.nav-link[data-section]');
+
+    window.addEventListener('scroll', () => {
+      // Scrolled state
+      if (window.scrollY > 60) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+
+      // Active section highlight
+      const sections = ['hero', 'about', 'skills', 'projects', 'contact'];
+      let current = 'hero';
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el && window.scrollY >= el.offsetTop - 180) current = id;
+      }
+      links.forEach(l => {
+        l.classList.toggle('active', l.dataset.section === current);
+      });
+    }, { passive: true });
+  }
+
+  /* ============================================================
+     MOBILE MENU
+  ============================================================ */
+  function initMobileMenu() {
+    const btn  = document.getElementById('menuBtn');
+    const menu = document.getElementById('mobile-menu');
+    const icon = document.getElementById('menuIcon');
+    btn.addEventListener('click', () => {
+      const open = menu.classList.toggle('hidden');
+      icon.className = open ? 'fas fa-bars' : 'fas fa-times';
+    });
+  }
+  function closeMobileMenu() {
+    document.getElementById('mobile-menu').classList.add('hidden');
+    document.getElementById('menuIcon').className = 'fas fa-bars';
+  }
+
+  /* ============================================================
+     RENDER KỸ NĂNG
+  ============================================================ */
+  function renderSkills() {
+    const container = document.getElementById('skills-grid');
+    SKILLS_DATA.forEach((skill, i) => {
+      const card = document.createElement('div');
+      card.className = `skill-card reveal reveal-delay-${(i % 3) + 1}`;
+      card.innerHTML = `
+        <div class="flex items-center gap-4 mb-4">
+          <i class="${skill.icon} skill-icon"></i>
+          <div>
+            <div style="font-family:var(--font-display);font-size:0.7rem;font-weight:700;letter-spacing:0.1em;color:#fff;">${skill.name}</div>
+            <div style="font-family:'Inter',sans-serif;font-size:0.75rem;color:var(--text-dim);margin-top:2px;">${skill.desc}</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between mb-1">
+          <span style="font-family:var(--font-display);font-size:0.55rem;letter-spacing:0.15em;color:var(--text-dim);">PROFICIENCY</span>
+          <span style="font-family:var(--font-display);font-size:0.6rem;color:var(--cyan);">${skill.level}%</span>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar" data-level="${skill.level}"></div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  /* ============================================================
+     RENDER DỰ ÁN
+  ============================================================ */
+  function renderProjects() {
+    const container = document.getElementById('projects-grid');
+    PROJECTS_DATA.forEach((proj, i) => {
+      const card = document.createElement('div');
+      card.className = `project-card reveal reveal-delay-${(i % 3) + 1}`;
+      card.innerHTML = `
+        <div class="project-card-thumb" style="background:linear-gradient(135deg,rgba(13,21,38,0.9) 0%,rgba(5,8,16,1) 100%);">
+          <div class="project-thumb-bg">
+            <!-- Icon dự án lớn + grid nền -->
+            <div style="position:relative;width:80px;height:80px;display:flex;align-items:center;justify-content:center;">
+              <div style="position:absolute;inset:0;border:1px solid rgba(0,245,255,0.1);border-radius:50%;"></div>
+              <div style="position:absolute;inset:10px;border:1px solid rgba(0,245,255,0.07);border-radius:50%;"></div>
+              <i class="${proj.icon}" style="font-size:2rem;color:${proj.color};text-shadow:0 0 20px ${proj.color};position:relative;z-index:1;"></i>
+            </div>
+          </div>
+          <!-- Overlay trượt lên khi hover -->
+          <div class="project-card-overlay">
+            <a href="${proj.link}" class="btn-primary" style="font-size:0.6rem;padding:10px 20px;" target="_blank" rel="noopener">
+              <i class="fas fa-external-link-alt"></i> Xem Chi Tiết
+            </a>
+          </div>
+        </div>
+        <div style="padding:20px;">
+          <h3 style="font-family:var(--font-display);font-size:0.8rem;font-weight:700;letter-spacing:0.08em;color:#fff;margin-bottom:8px;">${proj.title}</h3>
+          <p style="font-family:'Inter',sans-serif;font-size:0.78rem;line-height:1.7;color:var(--text-dim);margin-bottom:14px;">${proj.desc}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${proj.tags.map(t => `<span class="project-tag">${t}</span>`).join('')}
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  /* ============================================================
+     RENDER THÔNG TIN LIÊN HỆ
+  ============================================================ */
+  function renderContactInfo() {
+    const container = document.getElementById('contact-info');
+    CONTACT_INFO.forEach(item => {
+      const el = document.createElement('a');
+      el.href = item.href;
+      el.className = 'flex items-center gap-4 group cursor-none';
+      el.innerHTML = `
+        <div style="width:44px;height:44px;border:1px solid rgba(0,245,255,0.15);display:flex;align-items:center;justify-content:center;border-radius:4px;transition:all 0.3s ease;flex-shrink:0;" class="group-hover:border-cyan-400" id="ci-icon-${item.label}">
+          <i class="${item.icon}" style="color:var(--text-dim);font-size:0.9rem;transition:color 0.3s ease;"></i>
+        </div>
+        <div>
+          <div style="font-family:var(--font-display);font-size:0.55rem;letter-spacing:0.2em;color:var(--text-dim);margin-bottom:3px;">${item.label.toUpperCase()}</div>
+          <div style="font-family:'Inter',sans-serif;font-size:0.85rem;color:var(--silver);transition:color 0.3s ease;">${item.value}</div>
+        </div>
+      `;
+      el.addEventListener('mouseenter', () => {
+        el.querySelector('i').style.color = 'var(--cyan)';
+        el.querySelector('i').style.textShadow = '0 0 10px var(--cyan)';
+        el.querySelector('div').style.borderColor = 'rgba(0,245,255,0.4)';
+      });
+      el.addEventListener('mouseleave', () => {
+        el.querySelector('i').style.color = 'var(--text-dim)';
+        el.querySelector('i').style.textShadow = '';
+        el.querySelector('div').style.borderColor = 'rgba(0,245,255,0.15)';
+      });
+      container.appendChild(el);
+    });
+  }
+
+  /* ============================================================
+     RENDER SOCIAL LINKS
+  ============================================================ */
+  function renderSocialLinks() {
+    const container = document.getElementById('social-links');
+    SOCIAL_LINKS.forEach(s => {
+      const a = document.createElement('a');
+      a.href = s.href;
+      a.title = s.title;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.className = 'social-link';
+      a.innerHTML = `<i class="${s.icon}"></i>`;
+      container.appendChild(a);
+    });
+  }
+
+  /* ============================================================
+     TYPING EFFECT — xoay vòng các dòng chữ
+  ============================================================ */
+  function initTypingEffect() {
+    const el = document.getElementById('typing-text');
+    let lineIdx = 0, charIdx = 0, deleting = false;
+
+    function tick() {
+      const line = TYPING_LINES[lineIdx];
+      if (!deleting) {
+        el.textContent = line.slice(0, ++charIdx);
+        if (charIdx === line.length) {
+          setTimeout(() => { deleting = true; tick(); }, 2000);
+          return;
+        }
+        setTimeout(tick, 80);
+      } else {
+        el.textContent = line.slice(0, --charIdx);
+        if (charIdx === 0) {
+          deleting = false;
+          lineIdx = (lineIdx + 1) % TYPING_LINES.length;
+          setTimeout(tick, 400);
+          return;
+        }
+        setTimeout(tick, 45);
+      }
+    }
+    setTimeout(tick, 800);
+  }
+
+  /* ============================================================
+     SCROLL REVEAL — Intersection Observer
+  ============================================================ */
+  function initScrollReveal() {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+
+          // Khi skill card xuất hiện → animate skill bar
+          const bar = entry.target.querySelector('.skill-bar');
+          if (bar) {
+            setTimeout(() => {
+              bar.style.width = bar.dataset.level + '%';
+            }, 200);
+          }
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  }
+
+  /* ============================================================
+     COUNTER ANIMATION — animate số từ 0 → target
+  ============================================================ */
+  function initCounters() {
+    const counters = [
+      { id: 'stat-years',    target: 5,  suffix: '+' },
+      { id: 'stat-projects', target: 30, suffix: '+' },
+      { id: 'stat-clients',  target: 20, suffix: '+' },
+    ];
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = parseInt(el.dataset.target);
+        const suffix = el.dataset.suffix || '';
+        let current = 0;
+        const step = Math.ceil(target / 40);
+        const timer = setInterval(() => {
+          current = Math.min(current + step, target);
+          el.textContent = current + suffix;
+          if (current >= target) clearInterval(timer);
+        }, 35);
+        obs.unobserve(el);
+      });
+    }, { threshold: 0.5 });
+
+    counters.forEach(c => {
+      const el = document.getElementById(c.id);
+      if (el) {
+        el.dataset.target  = c.target;
+        el.dataset.suffix  = c.suffix;
+        el.textContent     = '0' + c.suffix;
+        obs.observe(el);
+      }
+    });
+  }
+
+  /* ============================================================
+     PARTICLES — tạo các hạt nổi lên ngẫu nhiên
+  ============================================================ */
+  function spawnParticles() {
+    const COUNT = 18;
+    for (let i = 0; i < COUNT; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const left = Math.random() * 100;
+      const dur  = 12 + Math.random() * 20;
+      const del  = Math.random() * 15;
+      const size = Math.random() > 0.7 ? 3 : 2;
+      p.style.cssText = `left:${left}vw;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${del}s;`;
+      document.body.appendChild(p);
+    }
+  }
+
+  /* ============================================================
+     FORM SUBMIT HANDLER
+  ============================================================ */
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    const name    = document.getElementById('f-name').value.trim();
+    const email   = document.getElementById('f-email').value.trim();
+    const message = document.getElementById('f-message').value.trim();
+    if (!name || !email || !message) {
+      showToast('Vui lòng điền đầy đủ thông tin!');
+      return;
+    }
+    // → Ở đây bạn có thể tích hợp Formspree, EmailJS hoặc API gửi mail
+    showToast('Tin nhắn đã được gửi! Cảm ơn bạn 🎉');
+    document.getElementById('contact-form').reset();
+  }
+
+  /* ============================================================
+     TOAST NOTIFICATION
+  ============================================================ */
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+  </script>
+
+</body>
+</html>
